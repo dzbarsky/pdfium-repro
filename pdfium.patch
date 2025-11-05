@@ -1,0 +1,13 @@
+diff --git a/BUILD.bazel b/BUILD.bazel
+index 87c0be5..f317cf8 100644
+--- internal/implementation_cgo/BUILD.bazel
++++ internal/implementation_cgo/BUILD.bazel
+@@ -68,6 +68,8 @@ go_library(
+         "text_no_experimental.go",
+     ],
+     cgo = True,
++    cdeps = select({"@platforms//os:macos": ["@pdfium_mac//:pdfium"], "@platforms//os:linux": ["@pdfium_linux//:pdfium"]}),
++    data = select({"@platforms//os:macos": ["@pdfium_mac//:pdfium"], "@platforms//os:linux": ["@pdfium_linux//:pdfium"]}),
+     importpath = "github.com/klippa-app/go-pdfium/internal/implementation_cgo",
+     visibility = ["//:__subpackages__"],
+     deps = [

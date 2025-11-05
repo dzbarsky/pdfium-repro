@@ -1,0 +1,14 @@
+cc_import(
+    name = "pdfium",
+    shared_library = select({
+        "@platforms//os:linux": "lib/libpdfium.so",
+        "@platforms//os:macos": "lib/libpdfium.dylib",
+    }),
+    hdrs = glob([
+        "include/**/*.h",
+    ]),
+    strip_include_prefix = "include",
+    visibility = ["//visibility:public"],
+)
+
+exports_files(glob(["**"]))

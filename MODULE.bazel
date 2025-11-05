@@ -1,0 +1,33 @@
+bazel_dep(name = "bazel_lib", version = "3.0.0")
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_go", version = "0.58.3")
+git_override(
+    module_name = "rules_go",
+    remote = "https://github.com/bazel-contrib/rules_go",
+    commit = "0b46a620434f253eeff973a9ab22fc58a8c8efe2",
+)
+bazel_dep(name = "gazelle", version = "0.46.0")
+
+go_deps = use_extension("@gazelle//:extensions.bzl", "go_deps")
+go_deps.from_file(go_mod = "//:go.mod")
+go_deps.module_override(
+    path = "github.com/klippa-app/go-pdfium",
+    patches = ["//:pdfium.patch"],
+)
+use_repo(go_deps, "com_github_klippa_app_go_pdfium")
+inject_repo(go_deps, "platforms", "pdfium_mac", "pdfium_linux")
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "pdfium_mac",
+    build_file = "//:BUILD.pdfium",
+    integrity = "sha256-EIWUs9GeV5FUHDkEKSbDfPeV1MzND0oh7lXYZCe4Bys=",
+    url = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7506/pdfium-mac-univ.tgz",
+)
+
+http_archive(
+    name = "pdfium_linux",
+    build_file = "//:BUILD.pdfium",
+    url = "https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7506/pdfium-linux-arm64.tgz",
+)

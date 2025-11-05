@@ -1,0 +1,58 @@
+load("@gazelle//:def.bzl", "gazelle")
+load("@rules_go//go:def.bzl", "go_binary", "go_library")
+load("@bazel_lib//lib:copy_file.bzl", "copy_file")
+
+# TODO(zbarsky): There is a bug in rules_go that seems to prevent proper rpath configuration
+# when linking against shared libs defined in external repositories. Copy it here to make it work.
+[
+    copy_file(
+        name = out.replace(".", "_"),
+        src = "@" + repo + "//:lib/" + out,
+        out = out,
+        allow_symlink = True,
+        tags = ["manual"],
+        visibility = ["//visibility:public"],
+    )
+    for repo, out in [
+        ("pdfium_mac", "libpdfium.dylib"),
+        ("pdfium_linux", "libpdfium.so"),
+    ]
+]
+
+gazelle(name = "gazelle")
+
+go_library(
+    name = "lib",
+    srcs = ["main.go"],
+    importpath = "",
+    visibility = ["//visibility:private"],
+    deps = ["@com_github_klippa_app_go_pdfium//:go_default_library"],
+)
+
+go_binary(
+    name = "pdfium_bad",
+    embed = [":example.com_lib"],
+    data = select({
+        "@platforms//os:macos": ["@pdfium_mac//:lib/libpdfium.dylib"],
+        "@platforms//os:linux": ["@pdfium_linux//:lib/libpdfium.so"],
+    }),
+    visibility = ["//visibility:public"],
+)
+
+go_binary(
+    name = "pdfium_good",
+    embed = [":example.com_lib"],
+    data = select({
+        "@platforms//os:macos": [":libpdfium.dylib"],
+        "@platforms//os:linux": [":libpdfium.so"],
+    }),
+    visibility = ["//visibility:public"],
+)
+
+go_library(
+    name = "example.com_lib",
+    srcs = ["main.go"],
+    importpath = "example.com",
+    visibility = ["//visibility:private"],
+    deps = ["@com_github_klippa_app_go_pdfium//single_threaded"],
+)
